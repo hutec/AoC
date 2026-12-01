@@ -1,17 +1,12 @@
 defmodule AoC.Day01 do
   @moduledoc "Solutions for day 1. Both parts receive the input as a string."
 
-  def part_1(input) do
-    count(input, :desc)
-  end
+  def part_1(input), do: count(input, :desc)
+  def part_2(input), do: count(input, :asc)
 
-  def part_2(input) do
-    count(input, :asc)
-  end
-
-  def count(input, order) do
+  defp count(input, order) do
     input
-    |> String.split("\n", trim: true)
+    |> String.split()
     |> Enum.map(&String.to_integer/1)
     |> Enum.frequencies()
     |> Enum.sort_by(&elem(&1, 1), order)
