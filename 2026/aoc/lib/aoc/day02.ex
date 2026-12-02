@@ -1,4 +1,6 @@
 defmodule AoC.Day02 do
+  alias Permutations
+
   def part_1(program) do
     pattern = String.graphemes("roygbv")
 
@@ -14,9 +16,27 @@ defmodule AoC.Day02 do
 
   @doc """
   Group all same colors for max distance.
-  Then do DP to find optimal combination of groups.
+  Then do DP/brute-force to find optimal combination of groups.
   """
-  def part_2(_program) do
+  def part_2(program) do
+    program = String.trim(program)
+
+    groups =
+      program
+      |> String.graphemes()
+      |> Enum.frequencies()
+
+    s =
+      Map.values(groups)
+      |> Enum.map(fn x -> (x - 1) * 6 end)
+      |> Enum.sum()
+
+    m =
+      Permutations.of(Map.keys(groups))
+      |> Enum.map(&part_1(&1))
+      |> Enum.max()
+
+    s + m
   end
 
   def distance(pattern, p1, p2) when p1 == p2 do
