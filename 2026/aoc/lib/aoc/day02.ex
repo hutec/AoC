@@ -5,7 +5,7 @@ defmodule AoC.Day02 do
     pattern = String.graphemes("roygbv")
 
     # We start at r
-    program = "r" <> String.trim(program)
+    program = "r" <> program
 
     program
     |> String.graphemes()
@@ -19,8 +19,6 @@ defmodule AoC.Day02 do
   Then do DP/brute-force to find optimal combination of groups.
   """
   def part_2(program) do
-    program = String.trim(program)
-
     groups =
       program
       |> String.graphemes()

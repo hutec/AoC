@@ -33,7 +33,7 @@ defmodule AoC.Input do
 
   defp read_file(path) do
     case File.read(path) do
-      {:ok, contents} -> contents
+      {:ok, contents} -> String.trim(contents)
       {:error, :enoent} -> raise "Missing input file: #{Path.relative_to(path, @project_root)}"
       {:error, reason} -> raise "Could not read #{path}: #{:file.format_error(reason)}"
     end
