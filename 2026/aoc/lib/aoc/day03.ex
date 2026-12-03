@@ -6,15 +6,7 @@ defmodule AoC.Day03 do
     3) complete square and check if all corners are available
   """
   def part_1(map) do
-    # Extract tree coordinates
-    coords =
-      map
-      |> String.split()
-      |> Enum.with_index()
-      |> Enum.flat_map(fn {line, row_index} ->
-        trees_in_line(line)
-        |> Enum.map(fn col_index -> {row_index, col_index} end)
-      end)
+    coords = extract_coordinates(map)
 
     coords
     |> Enum.map(fn point ->
@@ -26,7 +18,16 @@ defmodule AoC.Day03 do
   end
 
   # Difference is that candidates are in the 90 degree angle
-  def part_2(_program) do
+  def part_2(map) do
+    coords = extract_coordinates(map)
+
+    coords
+    |> Enum.map(fn point ->
+      coords
+      |> angle_candidates(point)
+      |> Enum.count(fn {p1, p2} -> check_square(coords, p1, p2) end)
+    end)
+    |> Enum.sum()
   end
 
   def trees_in_line(line) do
@@ -51,5 +52,21 @@ defmodule AoC.Day03 do
     coords
     |> Enum.filter(fn {row2, col2} -> row1 == row2 and col2 > col1 end)
     |> Enum.map(fn point -> {{row1, col1}, point} end)
+  end
+
+  defp angle_candidates(coords, {row1, col1}) do
+    coords
+    |> Enum.filter(fn {row2, col2} -> row1 <= row2 and col2 > col1 end)
+    |> Enum.map(fn point -> {{row1, col1}, point} end)
+  end
+
+  defp extract_coordinates(map) do
+    map
+    |> String.split()
+    |> Enum.with_index()
+    |> Enum.flat_map(fn {line, row_index} ->
+      trees_in_line(line)
+      |> Enum.map(fn col_index -> {row_index, col_index} end)
+    end)
   end
 end

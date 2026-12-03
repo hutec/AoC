@@ -27,4 +27,13 @@ defmodule AoC.Day03Test do
   test "test thirty square example" do
     assert Day03.part_1(AoC.Input.read_test(3, "example9")) == 30
   end
+
+  test "test rotated squares" do
+    assert Day03.part_2(AoC.Input.read_test(3, "example10")) == 1
+    assert Day03.part_2(AoC.Input.read_test(3, "example11")) == 1
+    assert Day03.part_2(AoC.Input.read_test(3, "example12")) == 6
+    assert Day03.part_2(AoC.Input.read_test(3, "example13")) == 6
+    assert Day03.part_2(AoC.Input.read_test(3, "example14")) == 5
+    assert Day03.part_2(AoC.Input.read_test(3, "example15")) == 196
+  end
 end
