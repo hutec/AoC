@@ -1,4 +1,10 @@
 defmodule AoC.Day03 do
+  @moduledoc """
+  General idea is
+    1) finding all tree coordinates.
+    2) pick top left coordinate, select candidates for top right (different for part 1 and 2)
+    3) complete square and check if all corners are available
+  """
   def part_1(map) do
     # Extract tree coordinates
     coords =
@@ -13,12 +19,13 @@ defmodule AoC.Day03 do
     coords
     |> Enum.map(fn point ->
       coords
-      |> row_pairs(point)
+      |> row_candidates(point)
       |> Enum.count(fn {p1, p2} -> check_square(coords, p1, p2) end)
     end)
     |> Enum.sum()
   end
 
+  # Difference is that candidates are in the 90 degree angle
   def part_2(_program) do
   end
 
@@ -30,14 +37,17 @@ defmodule AoC.Day03 do
     |> Enum.map(fn {_item, index} -> index end)
   end
 
-  defp check_square(coords, {row1, col1}, {_row2, col2}) do
-    length = col2 - col1
-    bottom_left = {row1 + length, col1}
-    bottom_right = {row1 + length, col2}
+  defp check_square(coords, {row1, col1}, {row2, col2}) do
+    d_row = row2 - row1
+    d_col = col2 - col1
+
+    bottom_left = {row1 + d_col, col1 - d_row}
+    bottom_right = {row2 + d_col, col2 - d_row}
+
     Enum.member?(coords, bottom_left) and Enum.member?(coords, bottom_right)
   end
 
-  defp row_pairs(coords, {row1, col1}) do
+  defp row_candidates(coords, {row1, col1}) do
     coords
     |> Enum.filter(fn {row2, col2} -> row1 == row2 and col2 > col1 end)
     |> Enum.map(fn point -> {{row1, col1}, point} end)
