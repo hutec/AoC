@@ -1,72 +1,51 @@
 defmodule AoC.Day03 do
   @moduledoc """
-  General idea is
-    1) finding all tree coordinates.
-    2) pick top left coordinate, select candidates for top right (different for part 1 and 2)
-    3) complete square and check if all corners are available
+  Counts squares with a tree at every corner. Part 1 counts axis-aligned
+  squares; part 2 also counts rotated squares.
   """
-  def part_1(map) do
-    coords = extract_coordinates(map)
 
-    coords
-    |> Enum.map(fn point ->
-      coords
-      |> row_candidates(point)
-      |> Enum.count(fn {p1, p2} -> check_square(coords, p1, p2) end)
-    end)
-    |> Enum.sum()
+  def part_1(map) do
+    coordinates = tree_coordinates(map)
+    trees = MapSet.new(coordinates)
+
+    for {_row, row_trees} <- Enum.group_by(coordinates, &elem(&1, 0)), reduce: 0 do
+      count -> count + count_squares(row_trees, trees)
+    end
   end
 
-  # Difference is that candidates are in the 90 degree angle
   def part_2(map) do
-    coords = extract_coordinates(map)
-
-    coords
-    |> Enum.map(fn point ->
-      coords
-      |> angle_candidates(point)
-      |> Enum.count(fn {p1, p2} -> check_square(coords, p1, p2) end)
-    end)
-    |> Enum.sum()
+    coordinates = tree_coordinates(map)
+    count_squares(coordinates, MapSet.new(coordinates))
   end
 
   def trees_in_line(line) do
-    line
-    |> String.graphemes()
-    |> Enum.with_index()
-    |> Enum.filter(fn {item, _index} -> item == "#" end)
-    |> Enum.map(fn {_item, index} -> index end)
+    for {"#", column} <- line |> String.graphemes() |> Enum.with_index(), do: column
   end
 
-  defp check_square(coords, {row1, col1}, {row2, col2}) do
-    d_row = row2 - row1
-    d_col = col2 - col1
-
-    bottom_left = {row1 + d_col, col1 - d_row}
-    bottom_right = {row2 + d_col, col2 - d_row}
-
-    Enum.member?(coords, bottom_left) and Enum.member?(coords, bottom_right)
+  defp count_squares(candidates, trees) do
+    # Each square has one clockwise edge that goes right without going up.
+    for {row1, col1} = start <- candidates,
+        {row2, col2} = finish <- candidates,
+        row2 >= row1 and col2 > col1,
+        square?(trees, start, finish),
+        reduce: 0 do
+      count -> count + 1
+    end
   end
 
-  defp row_candidates(coords, {row1, col1}) do
-    coords
-    |> Enum.filter(fn {row2, col2} -> row1 == row2 and col2 > col1 end)
-    |> Enum.map(fn point -> {{row1, col1}, point} end)
+  defp square?(trees, {row1, col1}, {row2, col2}) do
+    # Rotate the edge vector 90 degrees clockwise in grid coordinates.
+    row_offset = col2 - col1
+    col_offset = row1 - row2
+
+    MapSet.member?(trees, {row1 + row_offset, col1 + col_offset}) and
+      MapSet.member?(trees, {row2 + row_offset, col2 + col_offset})
   end
 
-  defp angle_candidates(coords, {row1, col1}) do
-    coords
-    |> Enum.filter(fn {row2, col2} -> row1 <= row2 and col2 > col1 end)
-    |> Enum.map(fn point -> {{row1, col1}, point} end)
-  end
-
-  defp extract_coordinates(map) do
-    map
-    |> String.split()
-    |> Enum.with_index()
-    |> Enum.flat_map(fn {line, row_index} ->
-      trees_in_line(line)
-      |> Enum.map(fn col_index -> {row_index, col_index} end)
-    end)
+  defp tree_coordinates(map) do
+    for {line, row} <- map |> String.split() |> Enum.with_index(),
+        column <- trees_in_line(line) do
+      {row, column}
+    end
   end
 end
