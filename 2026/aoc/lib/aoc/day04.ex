@@ -1,25 +1,33 @@
 defmodule AoC.Day04 do
   @colors "roygbv"
 
-  def part_1(_barcodes) do
+  def part_1(barcodes) do
+    barcodes |> start |> Enum.sum()
   end
 
   def start(barcode) do
-    candidates = candidates(String.slice(barcode, 0, 1))
-    x(candidates, barcode)
+    x([""], barcode)
   end
 
   def x([instructions | queue], barcode) do
-    IO.inspect(instructions, label: "instructions:")
+    length = String.length(instructions)
 
-    if works?(instructions, barcode) do
-      IO.inspect(instructions, label: "Solution:")
-      String.length(instructions)
-    else
-      length = String.length(instructions)
-      queue = queue ++ candidates(String.slice(barcode, 0, length + 1))
-      IO.inspect(queue, label: "queue:")
-      x(queue, barcode)
+    cond do
+      length > 0 and works?(instructions, barcode) ->
+        length
+
+      length == String.length(barcode) ->
+        x(queue, barcode)
+
+      true ->
+        next_colors =
+          case String.at(barcode, length) do
+            "?" -> String.graphemes(@colors)
+            color -> [color]
+          end
+
+        children = Enum.map(next_colors, &(instructions <> &1))
+        x(queue ++ children, barcode)
     end
   end
 
