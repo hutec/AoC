@@ -3,6 +3,12 @@ defmodule AoC.Day04 do
     barcodes |> String.split() |> Enum.map(&min_instruction(&1, 1)) |> Enum.sum()
   end
 
+  def part_2(input) do
+    input
+    |> String.replace(~r/\R/, "")
+    |> min_instruction(1)
+  end
+
   def min_instruction(barcode, n) do
     pad_length = Integer.ceil_div(String.length(barcode), n) * n
 
@@ -28,8 +34,5 @@ defmodule AoC.Day04 do
     |> Enum.uniq()
     |> length()
     |> Kernel.<=(1)
-  end
-
-  def part_2(_barcodes) do
   end
 end
